@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://machine-report.local/schemas/config.schema.json",
+  "title": "Report generator config",
+  "description": "Application config for the report generator. Additional properties may be added later.",
+  "type": "object",
+  "required": ["companyLogo", "passImage", "failImage"],
+  "additionalProperties": true,
+  "properties": {
+    "companyLogo": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path to the company logo image."
+    },
+    "passImage": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path to the image shown when a report or step passes."
+    },
+    "failImage": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Path to the image shown when a report or step fails."
+    }
+  }
+}
