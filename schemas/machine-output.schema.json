@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://machine-report.local/schemas/machine-output.schema.json",
   "title": "Machine output",
-  "description": "Machine output file that a report is generated from. Identifies the machine, operator, recipe that ran, tools used, process steps, overall result, and when the recipe completed.",
+  "description": "Machine output file that a report is generated from. Identifies the machine, operator, recipe that ran, tools used, process steps, overall result, report output directory, and when the recipe completed.",
   "type": "object",
-  "required": ["machine", "operator", "recipe", "completedAt", "result", "process"],
+  "required": ["machine", "operator", "recipe", "completedAt", "result", "reportDirectory", "process"],
   "properties": {
     "machine": {
       "$ref": "#/$defs/machineName"
@@ -21,6 +21,11 @@
     "result": {
       "type": "boolean",
       "description": "Overall result of the report."
+    },
+    "reportDirectory": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Directory where the report generator should save its output."
     },
     "tools": {
       "title": "Tools",
@@ -131,6 +136,64 @@
           "type": "string",
           "minLength": 1,
           "description": "Path to images or other content for this task in the report, such as press_trace.csv for graphing."
+        },
+        "format": {
+          "$ref": "#/$defs/graphFormat"
+        }
+      },
+      "if": {
+        "properties": {
+          "outputType": {
+            "const": "graph"
+          }
+        },
+        "required": ["outputType"]
+      },
+      "else": {
+        "not": {
+          "required": ["format"]
+        }
+      }
+    },
+    "graphFormat": {
+      "title": "Graph format",
+      "description": "Formatting for each graph trace. Allowed only on steps with outputType graph.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/graphTraceFormat"
+      }
+    },
+    "graphTraceFormat": {
+      "title": "Graph trace format",
+      "description": "Formatting for one graph trace.",
+      "type": "object",
+      "required": ["plot", "color", "line_thickness", "markers", "marker_spacing"],
+      "properties": {
+        "plot": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Plot group for this trace. Traces that share the same plot value are overlaid; different values are drawn as separate graphs."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$",
+          "description": "Trace color as a hex code, for example #1F77B4."
+        },
+        "line_thickness": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Line thickness for this trace."
+        },
+        "markers": {
+          "type": "string",
+          "enum": ["none", "triangle", "circle", "square", "x"],
+          "description": "Marker shape drawn on this trace."
+        },
+        "marker_spacing": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Spacing between markers on this trace."
         }
       }
     },
