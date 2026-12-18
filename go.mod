@@ -2,7 +2,10 @@ module github.com/markrobsonai/machine_report
 
 go 1.24.0
 
-require gonum.org/v1/plot v0.17.0
+require (
+	github.com/gpdf-dev/gpdf v1.0.20
+	gonum.org/v1/plot v0.17.0
+)
 
 require (
 	codeberg.org/go-fonts/liberation v0.5.0 // indirect

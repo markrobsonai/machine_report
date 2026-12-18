@@ -40,3 +40,6 @@ Desktop.ini
 
 # Debug binaries
 __debug_bin*
+
+# Generated reports
+outputs/

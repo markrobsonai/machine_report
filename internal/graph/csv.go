@@ -91,7 +91,7 @@ func headerNames(row []string) []string {
 	for i, cell := range row {
 		cell = strings.TrimSpace(cell)
 		if i == 0 {
-		  // strip invisible BOM charater from file start (e.g. Excel csv)
+			// strip invisible BOM charater from file start (e.g. Excel csv)
 			cell = strings.TrimPrefix(cell, "\ufeff")
 		}
 		if cell == "" {
