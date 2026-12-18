@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://machine-report.local/schemas/machine-output.schema.json",
+  "title": "Machine output",
+  "description": "Machine output file that a report is generated from. Identifies the machine, operator, recipe that ran, tools used, process steps, overall result, and when the recipe completed.",
+  "type": "object",
+  "required": ["machine", "operator", "recipe", "completedAt", "result", "process"],
+  "properties": {
+    "machine": {
+      "$ref": "#/$defs/machineName"
+    },
+    "operator": {
+      "$ref": "#/$defs/operator"
+    },
+    "recipe": {
+      "$ref": "#/$defs/recipe"
+    },
+    "completedAt": {
+      "$ref": "#/$defs/completedAt"
+    },
+    "result": {
+      "type": "boolean",
+      "description": "Overall result of the report."
+    },
+    "tools": {
+      "title": "Tools",
+      "description": "Tools used while running the task. A task may use zero or more tools.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tool"
+      }
+    },
+    "process": {
+      "$ref": "#/$defs/process"
+    }
+  },
+  "$defs": {
+    "machineName": {
+      "title": "Machine name",
+      "description": "Machine identifier of the form AUT######, where # is a digit and the numeric suffix is a positive integer.",
+      "type": "string",
+      "pattern": "^AUT(?!000000)[0-9]{6}$"
+    },
+    "operator": {
+      "title": "Operator",
+      "description": "The operator who ran the machine for this report.",
+      "type": "string",
+      "minLength": 1
+    },
+    "recipe": {
+      "title": "Recipe",
+      "description": "The recipe that was executed to create this data.",
+      "type": "string",
+      "minLength": 1
+    },
+    "completedAt": {
+      "title": "Recipe completed at",
+      "description": "Timestamp when the recipe completed.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "tool": {
+      "title": "Tool",
+      "description": "A tool used during the task, with its completed cycle count.",
+      "type": "object",
+      "required": ["name", "completedCycles"],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/toolName"
+        },
+        "completedCycles": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of completed cycles for this tool."
+        }
+      }
+    },
+    "toolName": {
+      "title": "Tool name",
+      "description": "Tool identifier of the form ASX######, where # is a digit and the numeric suffix is a positive integer.",
+      "type": "string",
+      "pattern": "^ASX(?!000000)[0-9]{6}$"
+    },
+    "outputType": {
+      "title": "Output type",
+      "description": "Kind of output produced by a process step.",
+      "type": "string",
+      "enum": ["result_only", "image", "table", "graph"]
+    },
+    "step": {
+      "title": "Process step",
+      "description": "Result of one step in the process.",
+      "type": "object",
+      "required": [
+        "index",
+        "description",
+        "completeAt",
+        "result",
+        "taskType",
+        "outputType"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "1-based position of this step in the process."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Text describing the step."
+        },
+        "completeAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when this step completed."
+        },
+        "result": {
+          "type": "boolean",
+          "description": "Whether the step succeeded."
+        },
+        "taskType": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Type of task performed by this step."
+        },
+        "outputType": {
+          "$ref": "#/$defs/outputType"
+        },
+        "dataPath": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Path to images or other content for this task in the report, such as press_trace.csv for graphing."
+        }
+      }
+    },
+    "steps": {
+      "title": "Steps",
+      "description": "Ordered results for process steps.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "subProcess": {
+      "title": "Sub-process",
+      "description": "A named set of grouped process steps.",
+      "type": "object",
+      "required": ["name", "steps"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of this sub-process set."
+        },
+        "steps": {
+          "$ref": "#/$defs/steps"
+        }
+      }
+    },
+    "process": {
+      "title": "Process",
+      "description": "Recorded step results. Steps may be listed directly and/or grouped into sub-process sets.",
+      "type": "object",
+      "properties": {
+        "steps": {
+          "$ref": "#/$defs/steps"
+        },
+        "subProcesses": {
+          "title": "Sub-processes",
+          "description": "Optional groupings of steps into named sub-process sets.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/subProcess"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": ["steps"]
+        },
+        {
+          "required": ["subProcesses"]
+        }
+      ]
+    }
+  }
+}
