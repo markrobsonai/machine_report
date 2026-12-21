@@ -78,7 +78,7 @@ func RenderPDF(rep *Report, cfg *config.Config, opts RenderOptions) ([]byte, err
 		}),
 	)
 
-	generated := opts.GeneratedAt.Format("2006-01-02 15:04:05 MST")
+	generated := formatUKDateTime(opts.GeneratedAt)
 	pageOf := fmt.Sprintf("Page %s of %s", document.PageNumberPlaceholder, document.TotalPagesPlaceholder)
 
 	doc.Header(func(p *template.PageBuilder) {
@@ -126,20 +126,19 @@ func RenderPDF(rep *Report, cfg *config.Config, opts RenderOptions) ([]byte, err
 	page.AutoRow(func(r *template.RowBuilder) {
 		r.Col(12, func(c *template.ColBuilder) {
 			c.Spacer(document.Mm(4))
-			c.Text("Machine report", template.Bold(), template.FontSize(16))
+			c.Text("Machine Report", template.Bold(), template.FontSize(16))
 			c.Spacer(document.Mm(3))
 			c.Table([]string{"Field", "Value"}, summaryRows(rep),
 				template.ColumnWidths(32, 68),
-				template.TableStripe(pdf.Gray(0.95)),
-				template.WithTableCellBorder(template.Border(template.BorderColor(pdf.Gray(0.75)))),
+				template.TableStripe(pdf.Gray(0.75)),
+				template.WithTableCellBorder(template.Border(template.BorderColor(pdf.Gray(0.75)))
+				),
 			)
 			c.Spacer(document.Mm(5))
-			c.Text("Process", template.Bold(), template.FontSize(13))
-			c.Spacer(document.Mm(2))
 		})
 	})
 	if len(rep.Process.Steps) > 0 {
-		writeSteps(page, "Steps", LayoutSingle, "", rep.Process.Steps, opts.Media)
+		writeSteps(page, "Process Steps", LayoutSingle, "", rep.Process.Steps, opts.Media)
 	}
 	for _, sub := range rep.Process.SubProcesses {
 		layout := sub.Layout
@@ -166,7 +165,7 @@ func summaryRows(rep *Report) [][]string {
 		{"Machine", rep.Machine},
 		{"Operator", rep.Operator},
 		{"Recipe", rep.Recipe},
-		{"Completed", rep.CompletedAt.Format(time.RFC3339)},
+		{"Completed", formatUKDateTime(rep.CompletedAt)},
 		{"Overall result", resultLabel(rep.Result)},
 		{"Report directory", rep.ReportDirectory},
 		{"Steps", steps},
@@ -184,10 +183,7 @@ func summaryRows(rep *Report) [][]string {
 func writeSteps(page *template.PageBuilder, title, layout, subName string, steps []Step, media Media) {
 	page.AutoRow(func(r *template.RowBuilder) {
 		r.Col(12, func(c *template.ColBuilder) {
-			c.Text(title, template.Bold(), template.FontSize(12))
-			if layout == LayoutDouble {
-				c.Text("Layout: double column", template.FontSize(8), template.TextColor(pdf.Gray(0.45)))
-			}
+			c.Text(title, template.Bold(), template.FontSize(15))
 			c.Spacer(document.Mm(2))
 		})
 	})
@@ -224,7 +220,7 @@ func writeSteps(page *template.PageBuilder, title, layout, subName string, steps
 
 func writeStep(c *template.ColBuilder, s Step, images [][]byte, imgHeight document.Value) {
 	c.Text(fmt.Sprintf("%d. [%s] %s", s.Index, resultLabel(s.Result), s.Description), template.Bold(), template.FontSize(10))
-	c.Text(fmt.Sprintf("%s · %s · %s", s.TaskType, s.OutputType, s.CompleteAt.Format(time.RFC3339)),
+	c.Text(fmt.Sprintf("%s · %s · %s", s.TaskType, s.OutputType, formatUKDateTime(s.CompleteAt)),
 		template.FontSize(8), template.TextColor(pdf.Gray(0.4)))
 	if s.Retries > 0 {
 		c.Text(fmt.Sprintf("Retries: %d", s.Retries), template.FontSize(8), template.TextColor(pdf.Gray(0.4)))
