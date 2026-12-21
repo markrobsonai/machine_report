@@ -71,6 +71,7 @@ func RenderPDF(rep *Report, cfg *config.Config, opts RenderOptions) ([]byte, err
 	doc := gpdf.NewDocument(
 		gpdf.WithPageSize(gpdf.A4),
 		gpdf.WithMargins(document.UniformEdges(document.Mm(16))),
+		gpdf.WithDefaultFont("Helvetica", 10),
 		gpdf.WithMetadata(document.DocumentMetadata{
 			Title:   "Machine report " + rep.Machine,
 			Author:  rep.Operator,
@@ -184,7 +185,22 @@ func toolRows(rep *Report) [][]string {
 
 func drawDataTable(c *template.ColBuilder, header []string, rows [][]string) {
 	c.Box(func(inner *template.ColBuilder) {
-		inner.Table(header, rows, dataTableOptions()...)
+		inner.Table(header, nil, titleRowOptions()...)
+		inner.Spacer(document.Mm(1.2))
+		inner.Line(
+			template.LineColor(pdf.RGBHex(0xE5E7EB)),
+			template.LineThickness(document.Pt(0.4)),
+		)
+		for i, row := range rows {
+			inner.Table(row, nil, contentRowOptions()...)
+			if i < len(rows)-1 {
+			inner.Spacer(document.Mm(0.8))
+				inner.Line(
+					template.LineColor(pdf.RGBHex(0xE5E7EB)),
+					template.LineThickness(document.Pt(0.4)),
+				)
+			}
+		}
 	},
 		template.WithBoxBackground(pdf.RGBHex(0xFFFFFF)),
 		template.WithBoxBorder(template.Border(
@@ -195,17 +211,19 @@ func drawDataTable(c *template.ColBuilder, header []string, rows [][]string) {
 	)
 }
 
-func dataTableOptions() []template.TableOption {
-	rowRule := template.Border(
-		template.BorderWidths(document.Pt(0), document.Pt(0), document.Pt(0.4), document.Pt(0)),
-		template.BorderColor(pdf.RGBHex(0xE5E7EB)),
-	)
+func titleRowOptions() []template.TableOption {
 	return []template.TableOption{
 		template.ColumnWidths(32, 68),
 		template.TableHeaderStyle(template.TextColor(pdf.RGBHex(0x6B7280))),
 		template.WithTableBackground(pdf.RGBHex(0xFFFFFF)),
-		template.WithTableCellBorder(rowRule),
-		template.WithTableBorderCollapse(true),
+	}
+}
+
+func contentRowOptions() []template.TableOption {
+	return []template.TableOption{
+		template.ColumnWidths(32, 68),
+		template.TableHeaderStyle(template.TextColor(pdf.RGBHex(0x111827))),
+		template.WithTableBackground(pdf.RGBHex(0xFFFFFF)),
 	}
 }
 
