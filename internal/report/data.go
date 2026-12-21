@@ -17,6 +17,7 @@ type Report struct {
 	MachineDescription string    `json:"machineDescription"`
 	Operator           string    `json:"operator"`
 	Recipe             string    `json:"recipe"`
+	RecipeDescription  string    `json:"recipeDescription"`
 	CompletedAt        time.Time `json:"completedAt"`
 	Result             bool      `json:"result"`
 	ReportDirectory    string    `json:"reportDirectory"`
@@ -99,8 +100,11 @@ func (r Report) validate() error {
 	if r.Operator == "" {
 		return fmt.Errorf("operator is required")
 	}
-	if r.Recipe == "" {
-		return fmt.Errorf("recipe is required")
+	if err := validateRecipeID(r.Recipe); err != nil {
+		return err
+	}
+	if strings.TrimSpace(r.RecipeDescription) == "" {
+		return fmt.Errorf("recipeDescription is required")
 	}
 	if r.CompletedAt.IsZero() {
 		return fmt.Errorf("completedAt is required")
@@ -128,6 +132,10 @@ func (r Report) machineLabel() string {
 	return r.Machine + " - " + r.MachineDescription
 }
 
+func (r Report) recipeLabel() string {
+	return r.Recipe + " - " + r.RecipeDescription
+}
+
 func validateMachineName(name string) error {
 	if name == "" {
 		return fmt.Errorf("machine is required")
@@ -138,6 +146,20 @@ func validateMachineName(name string) error {
 	n, err := strconv.Atoi(name[3:])
 	if err != nil || n < 1 {
 		return fmt.Errorf("machine must be AUT followed by four digits, e.g. AUT0099")
+	}
+	return nil
+}
+
+func validateRecipeID(id string) error {
+	if id == "" {
+		return fmt.Errorf("recipe is required")
+	}
+	if len(id) != 9 || !strings.HasPrefix(id, "AUT2") {
+		return fmt.Errorf("recipe must be AUT2 followed by five digits, e.g. AUT200001")
+	}
+	n, err := strconv.Atoi(id[4:])
+	if err != nil || n < 1 {
+		return fmt.Errorf("recipe must be AUT2 followed by five digits, e.g. AUT200001")
 	}
 	return nil
 }

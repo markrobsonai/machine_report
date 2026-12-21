@@ -4,7 +4,7 @@
   "title": "Machine output",
   "description": "Machine output file that a report is generated from. Identifies the machine, operator, recipe that ran, tools used, process steps, overall result, report output directory, and when the recipe completed.",
   "type": "object",
-  "required": ["machine", "machineDescription", "operator", "recipe", "completedAt", "result", "reportDirectory", "process"],
+  "required": ["machine", "machineDescription", "operator", "recipe", "recipeDescription", "completedAt", "result", "reportDirectory", "process"],
   "properties": {
     "machine": {
       "$ref": "#/$defs/machineName"
@@ -16,7 +16,10 @@
       "$ref": "#/$defs/operator"
     },
     "recipe": {
-      "$ref": "#/$defs/recipe"
+      "$ref": "#/$defs/recipeId"
+    },
+    "recipeDescription": {
+      "$ref": "#/$defs/recipeDescription"
     },
     "completedAt": {
       "$ref": "#/$defs/completedAt"
@@ -61,9 +64,15 @@
       "type": "string",
       "minLength": 1
     },
-    "recipe": {
-      "title": "Recipe",
-      "description": "The recipe that was executed to create this data.",
+    "recipeId": {
+      "title": "Recipe ID",
+      "description": "Recipe identifier of the form AUT2#####, where # is a digit and the numeric suffix is a positive integer (for example AUT200001).",
+      "type": "string",
+      "pattern": "^AUT2(?!00000)[0-9]{5}$"
+    },
+    "recipeDescription": {
+      "title": "Recipe description",
+      "description": "Operator-facing name for the recipe. Shown in the report as AUT200001 - Finish pass.",
       "type": "string",
       "minLength": 1
     },

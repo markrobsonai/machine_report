@@ -14,7 +14,8 @@ func TestParseAndLoad(t *testing.T) {
 		"machine": "AUT0099",
 		"machineDescription": "Box Closer A",
 		"operator": "Jane Doe",
-		"recipe": "finish-pass-v2",
+		"recipe": "AUT200001",
+		"recipeDescription": "Finish pass v2",
 		"completedAt": "2026-12-18T21:09:00Z",
 		"result": true,
 		"reportDirectory": "out",
@@ -52,8 +53,11 @@ func TestParseAndLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if loaded.Recipe != "finish-pass-v2" {
-		t.Fatalf("recipe = %q", loaded.Recipe)
+	if loaded.Recipe != "AUT200001" || loaded.RecipeDescription != "Finish pass v2" {
+		t.Fatalf("recipe = %q %q", loaded.Recipe, loaded.RecipeDescription)
+	}
+	if loaded.recipeLabel() != "AUT200001 - Finish pass v2" {
+		t.Fatalf("recipeLabel = %q", loaded.recipeLabel())
 	}
 }
 
@@ -62,7 +66,8 @@ func TestParseRetriesAndStepSummary(t *testing.T) {
 		"machine": "AUT0099",
 		"machineDescription": "Box Closer A",
 		"operator": "Jane",
-		"recipe": "r",
+		"recipe": "AUT200001",
+		"recipeDescription": "Finish pass v2",
 		"completedAt": "2026-12-18T21:09:00Z",
 		"result": true,
 		"reportDirectory": "out",
@@ -108,7 +113,8 @@ func TestParseMissingProcess(t *testing.T) {
 		"machine": "AUT0099",
 		"machineDescription": "Box Closer A",
 		"operator": "Jane",
-		"recipe": "r",
+		"recipe": "AUT200001",
+		"recipeDescription": "Finish pass v2",
 		"completedAt": "2026-12-18T21:09:00Z",
 		"result": false,
 		"reportDirectory": "out",
@@ -123,7 +129,8 @@ func TestParseInvalidMachineName(t *testing.T) {
 	body := `{
 		"machine": "AUT000042",
 		"operator": "Jane",
-		"recipe": "r",
+		"recipe": "AUT200001",
+		"recipeDescription": "Finish pass v2",
 		"completedAt": "2026-12-18T21:09:00Z",
 		"result": true,
 		"reportDirectory": "out",

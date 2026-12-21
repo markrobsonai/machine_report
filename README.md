@@ -113,7 +113,10 @@ The machine (or another tool) overwrites `watchFile` with a full report document
 
 - `machine` — `AUT` plus four digits, e.g. `AUT0028`
 - `machineDescription` — operator-facing name, e.g. `Box Closer A` (PDF table shows `AUT0028 - Box Closer A`)
-- `operator`, `recipe`, `completedAt`, `result`, `reportDirectory`
+- `operator`
+- `recipe` — `AUT2` plus five digits, e.g. `AUT200001`
+- `recipeDescription` — operator-facing name (PDF table shows `AUT200001 - Finish pass v2`)
+- `completedAt`, `result`, `reportDirectory`
 - `tools` — optional list of `ASX######` tools and cycle counts
 - `process.steps` and/or `process.subProcesses`
 - Sub-process `layout`: `single` or `double` (PDF columns)

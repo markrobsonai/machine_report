@@ -166,7 +166,7 @@ func summaryRows(rep *Report) [][]string {
 	rows := [][]string{
 		{"Machine", rep.machineLabel()},
 		{"Operator", rep.Operator},
-		{"Recipe", rep.Recipe},
+		{"Recipe", rep.recipeLabel()},
 		{"Completed", formatUKDateTime(rep.CompletedAt)},
 		{"Overall result", resultLabel(rep.Result)},
 		{"Report directory", rep.ReportDirectory},
