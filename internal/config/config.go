@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 )
 
 const DefaultPath = "config.json"
@@ -38,17 +40,29 @@ func Load(path string) (*Config, error) {
 }
 
 func (c Config) validate() error {
-	if c.CompanyLogo == "" {
-		return fmt.Errorf("companyLogo is required")
+	if err := requireImagePath("companyLogo", c.CompanyLogo); err != nil {
+		return err
 	}
-	if c.PassImage == "" {
-		return fmt.Errorf("passImage is required")
+	if err := requireImagePath("passImage", c.PassImage); err != nil {
+		return err
 	}
-	if c.FailImage == "" {
-		return fmt.Errorf("failImage is required")
+	if err := requireImagePath("failImage", c.FailImage); err != nil {
+		return err
 	}
 	if c.WatchFile == "" {
 		return fmt.Errorf("watchFile is required")
 	}
 	return nil
+}
+
+func requireImagePath(field, path string) error {
+	if path == "" {
+		return fmt.Errorf("%s is required", field)
+	}
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".png", ".jpg":
+		return nil
+	default:
+		return fmt.Errorf("%s must end in .png or .jpg", field)
+	}
 }

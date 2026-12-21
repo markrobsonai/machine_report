@@ -8,24 +8,29 @@
   "additionalProperties": true,
   "properties": {
     "companyLogo": {
-      "type": "string",
-      "minLength": 1,
+      "$ref": "#/$defs/rasterImagePath",
       "description": "Path to the company logo image."
     },
     "passImage": {
-      "type": "string",
-      "minLength": 1,
+      "$ref": "#/$defs/rasterImagePath",
       "description": "Path to the image shown when a report or step passes."
     },
     "failImage": {
-      "type": "string",
-      "minLength": 1,
+      "$ref": "#/$defs/rasterImagePath",
       "description": "Path to the image shown when a report or step fails."
     },
     "watchFile": {
       "type": "string",
       "minLength": 1,
       "description": "Path to the inbox JSON file. When a new document matching the machine-output schema is written here, the generator runs automatically."
+    }
+  },
+  "$defs": {
+    "rasterImagePath": {
+      "type": "string",
+      "minLength": 5,
+      "pattern": "\\.(png|jpg|PNG|JPG)$",
+      "description": "Filesystem path ending in .png or .jpg."
     }
   }
 }
