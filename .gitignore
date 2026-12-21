@@ -43,3 +43,6 @@ __debug_bin*
 
 # Generated reports
 outputs/
+
+# Inbox drop file for the watcher
+inbox/

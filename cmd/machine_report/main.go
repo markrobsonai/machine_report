@@ -1,8 +1,14 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
+	"os/signal"
+	"syscall"
+
+	"github.com/markrobsonai/machine_report/internal/config"
+	"github.com/markrobsonai/machine_report/internal/watch"
 )
 
 func main() {
@@ -13,9 +19,20 @@ func main() {
 }
 
 func run(args []string) error {
-	fmt.Fprintln(os.Stdout, "machine_report: convert machine output JSON to laid out reports")
+	cfgPath := config.DefaultPath
 	if len(args) > 0 {
-		fmt.Fprintf(os.Stdout, "args: %v\n", args)
+		cfgPath = args[0]
 	}
-	return nil
+	cfg, err := config.Load(cfgPath)
+	if err != nil {
+		return err
+	}
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	err = watch.Loop(ctx, cfg, 0)
+	if err == context.Canceled {
+		return nil
+	}
+	return err
 }

@@ -132,6 +132,11 @@
         "outputType": {
           "$ref": "#/$defs/outputType"
         },
+        "retries": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional number of extra attempts after rework (for example a vision check that was run again). The report includes only the final image or graph for the step."
+        },
         "dataPath": {
           "type": "string",
           "minLength": 1,
@@ -216,6 +221,12 @@
           "type": "string",
           "minLength": 1,
           "description": "Name of this sub-process set."
+        },
+        "layout": {
+          "type": "string",
+          "enum": ["single", "double"],
+          "default": "single",
+          "description": "PDF column layout for this sub-process. single is one column; double places steps in two columns."
         },
         "steps": {
           "$ref": "#/$defs/steps"

@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/markrobsonai/machine_report/internal/config"
+	"github.com/markrobsonai/machine_report/internal/graph"
 	"github.com/markrobsonai/machine_report/internal/report"
 )
 
@@ -23,7 +24,11 @@ func main() {
 func run() error {
 	outDir := "outputs"
 	assetDir := filepath.Join(outDir, "assets")
+	srcDir := filepath.Join(outDir, "source")
 	if err := os.MkdirAll(assetDir, 0o755); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(srcDir, 0o755); err != nil {
 		return err
 	}
 
@@ -39,15 +44,24 @@ func run() error {
 	if err := writePNG(fail, color.RGBA{R: 180, G: 30, B: 30, A: 255}); err != nil {
 		return err
 	}
+	if err := writePNG(filepath.Join(srcDir, "align.png"), color.RGBA{R: 40, G: 40, B: 40, A: 255}); err != nil {
+		return err
+	}
+	csv := "force,limit\n1,2\n1.5,2\n2,2\n2.5,2\n3,2\n3.5,2\n4,2\n"
+	if err := os.WriteFile(filepath.Join(srcDir, "press_trace.csv"), []byte(csv), 0o644); err != nil {
+		return err
+	}
 
 	cfg := &config.Config{
 		CompanyLogo: logo,
 		PassImage:   pass,
 		FailImage:   fail,
+		WatchFile:   "inbox/report.json",
 	}
 	rep := sampleReport(outDir)
-	path, err := report.WritePDF(rep, cfg, report.RenderOptions{
+	path, err := report.Generate(rep, cfg, report.GenerateOptions{
 		GeneratedAt: time.Now(),
+		BaseDir:     srcDir,
 	})
 	if err != nil {
 		return err
@@ -79,7 +93,8 @@ func sampleReport(outDir string) *report.Report {
 				OutputType:  "result_only",
 			}},
 			SubProcesses: []report.SubProcess{{
-				Name: "calibration",
+				Name:   "calibration",
+				Layout: report.LayoutDouble,
 				Steps: []report.Step{
 					{
 						Index:       2,
@@ -87,8 +102,9 @@ func sampleReport(outDir string) *report.Report {
 						CompleteAt:  time.Date(2026, 12, 18, 21, 5, 0, 0, time.UTC),
 						Result:      true,
 						TaskType:    "capture",
-						OutputType:  "image",
+						OutputType:  report.OutputImage,
 						DataPath:    "align.png",
+						Retries:     2,
 					},
 					{
 						Index:       3,
@@ -96,8 +112,15 @@ func sampleReport(outDir string) *report.Report {
 						CompleteAt:  time.Date(2026, 12, 18, 21, 8, 0, 0, time.UTC),
 						Result:      true,
 						TaskType:    "trace",
-						OutputType:  "graph",
+						OutputType:  report.OutputGraph,
 						DataPath:    "press_trace.csv",
+						Format: []graph.TraceFormat{{
+							Plot: 0, Color: "#1F77B4", LineThickness: 2,
+							Markers: graph.MarkerCircle, MarkerSpacing: 2,
+						}, {
+							Plot: 0, Color: "#D62728", LineThickness: 1,
+							Markers: graph.MarkerNone, MarkerSpacing: 0,
+						}},
 					},
 				},
 			}},

@@ -15,6 +15,7 @@ type Config struct {
 	CompanyLogo string `json:"companyLogo"`
 	PassImage   string `json:"passImage"`
 	FailImage   string `json:"failImage"`
+	WatchFile   string `json:"watchFile"`
 }
 
 // Load reads and parses the config JSON at path.
@@ -45,6 +46,9 @@ func (c Config) validate() error {
 	}
 	if c.FailImage == "" {
 		return fmt.Errorf("failImage is required")
+	}
+	if c.WatchFile == "" {
+		return fmt.Errorf("watchFile is required")
 	}
 	return nil
 }

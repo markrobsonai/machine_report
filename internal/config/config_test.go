@@ -13,6 +13,7 @@ func TestLoad(t *testing.T) {
 		"companyLogo": "assets/company_logo.png",
 		"passImage": "assets/pass.png",
 		"failImage": "assets/fail.png",
+		"watchFile": "inbox/report.json",
 		"futureSetting": true
 	}`
 	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
@@ -32,15 +33,18 @@ func TestLoad(t *testing.T) {
 	if cfg.FailImage != "assets/fail.png" {
 		t.Fatalf("failImage = %q", cfg.FailImage)
 	}
+	if cfg.WatchFile != "inbox/report.json" {
+		t.Fatalf("watchFile = %q", cfg.WatchFile)
+	}
 }
 
 func TestLoadMissingField(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.json")
-	if err := os.WriteFile(path, []byte(`{"companyLogo":"a.png","passImage":"b.png"}`), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(`{"companyLogo":"a.png","passImage":"b.png","failImage":"c.png"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := Load(path); err == nil {
-		t.Fatal("expected error for missing failImage")
+		t.Fatal("expected error for missing watchFile")
 	}
 }

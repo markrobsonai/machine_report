@@ -19,6 +19,7 @@ import (
 type RenderOptions struct {
 	Version     string
 	GeneratedAt time.Time
+	Media       Media
 }
 
 // WritePDF builds a PDF for rep using cfg images and writes it under
@@ -111,52 +112,40 @@ func RenderPDF(rep *Report, cfg *config.Config, opts RenderOptions) ([]byte, err
 		})
 	})
 
-	cover := doc.AddPage()
-	cover.AutoRow(func(r *template.RowBuilder) {
+	page := doc.AddPage()
+	page.AutoRow(func(r *template.RowBuilder) {
 		r.Col(6, func(c *template.ColBuilder) {
-			c.Image(logo, template.FitHeight(document.Mm(28)))
+			c.Image(logo, template.FitHeight(document.Mm(22)))
 		})
 		r.Col(6, func(c *template.ColBuilder) {
-			c.Image(resultImg, template.FitHeight(document.Mm(28)))
-			c.Text(resultLabel(rep.Result), template.AlignRight(), template.Bold(), template.FontSize(16))
+			c.Image(resultImg, template.FitHeight(document.Mm(22)), template.WithAlign(document.AlignRight))
+			c.Text(resultLabel(rep.Result), template.AlignRight(), template.Bold(), template.FontSize(14))
 		})
 	})
-	cover.AutoRow(func(r *template.RowBuilder) {
+	page.AutoRow(func(r *template.RowBuilder) {
 		r.Col(12, func(c *template.ColBuilder) {
-			c.Spacer(document.Mm(8))
-			c.Text("Machine report", template.Bold(), template.FontSize(20))
-			c.Spacer(document.Mm(6))
-			kv(c, "Machine", rep.Machine)
-			kv(c, "Operator", rep.Operator)
-			kv(c, "Recipe", rep.Recipe)
-			kv(c, "Completed", rep.CompletedAt.Format(time.RFC3339))
-			kv(c, "Overall result", resultLabel(rep.Result))
-			kv(c, "Report directory", rep.ReportDirectory)
-		})
-	})
-
-	details := doc.AddPage()
-	details.AutoRow(func(r *template.RowBuilder) {
-		r.Col(12, func(c *template.ColBuilder) {
-			c.Text("Tools", template.Bold(), template.FontSize(14))
+			c.Spacer(document.Mm(4))
+			c.Text("Machine report", template.Bold(), template.FontSize(16))
 			c.Spacer(document.Mm(3))
-			if len(rep.Tools) == 0 {
-				c.Text("No tools recorded.", template.FontSize(10), template.TextColor(pdf.Gray(0.4)))
-			} else {
-				for _, t := range rep.Tools {
-					c.Text(fmt.Sprintf("%s — %d completed cycles", t.Name, t.CompletedCycles), template.FontSize(10))
-				}
-			}
-			c.Spacer(document.Mm(8))
-			c.Text("Process", template.Bold(), template.FontSize(14))
-			c.Spacer(document.Mm(3))
+			c.Table([]string{"Field", "Value"}, summaryRows(rep),
+				template.ColumnWidths(32, 68),
+				template.TableStripe(pdf.Gray(0.95)),
+				template.WithTableCellBorder(template.Border(template.BorderColor(pdf.Gray(0.75)))),
+			)
+			c.Spacer(document.Mm(5))
+			c.Text("Process", template.Bold(), template.FontSize(13))
+			c.Spacer(document.Mm(2))
 		})
 	})
 	if len(rep.Process.Steps) > 0 {
-		writeSteps(details, "Steps", rep.Process.Steps)
+		writeSteps(page, "Steps", LayoutSingle, "", rep.Process.Steps, opts.Media)
 	}
 	for _, sub := range rep.Process.SubProcesses {
-		writeSteps(details, sub.Name, sub.Steps)
+		layout := sub.Layout
+		if layout == "" {
+			layout = LayoutSingle
+		}
+		writeSteps(page, sub.Name, layout, sub.Name, sub.Steps, opts.Media)
 	}
 
 	data, err := doc.Generate()
@@ -166,27 +155,85 @@ func RenderPDF(rep *Report, cfg *config.Config, opts RenderOptions) ([]byte, err
 	return data, nil
 }
 
-func kv(c *template.ColBuilder, label, value string) {
-	c.Text(label, template.Bold(), template.FontSize(10), template.TextColor(pdf.Gray(0.35)))
-	c.Text(value, template.FontSize(12))
-	c.Spacer(document.Mm(3))
+func summaryRows(rep *Report) [][]string {
+	sum := rep.summarizeSteps()
+	steps := fmt.Sprintf("%d completed (%d passed, %d failed)", sum.Total, sum.Passed, sum.Failed)
+	if sum.Retries > 0 {
+		steps += fmt.Sprintf(", %d retries", sum.Retries)
+	}
+	rows := [][]string{
+		{"Machine", rep.Machine},
+		{"Operator", rep.Operator},
+		{"Recipe", rep.Recipe},
+		{"Completed", rep.CompletedAt.Format(time.RFC3339)},
+		{"Overall result", resultLabel(rep.Result)},
+		{"Report directory", rep.ReportDirectory},
+		{"Steps", steps},
+	}
+	if len(rep.Tools) == 0 {
+		rows = append(rows, []string{"Tools", "None"})
+		return rows
+	}
+	for _, t := range rep.Tools {
+		rows = append(rows, []string{"Tool " + t.Name, fmt.Sprintf("%d completed cycles", t.CompletedCycles)})
+	}
+	return rows
 }
 
-func writeSteps(page *template.PageBuilder, title string, steps []Step) {
+func writeSteps(page *template.PageBuilder, title, layout, subName string, steps []Step, media Media) {
 	page.AutoRow(func(r *template.RowBuilder) {
 		r.Col(12, func(c *template.ColBuilder) {
 			c.Text(title, template.Bold(), template.FontSize(12))
-			c.Spacer(document.Mm(2))
-			for _, s := range steps {
-				line := fmt.Sprintf("%d. [%s] %s — %s (%s, %s)",
-					s.Index, resultLabel(s.Result), s.Description, s.TaskType, s.OutputType, s.CompleteAt.Format(time.RFC3339))
-				if s.DataPath != "" {
-					line += "  " + s.DataPath
-				}
-				c.Text(line, template.FontSize(10))
-				c.Spacer(document.Mm(1))
+			if layout == LayoutDouble {
+				c.Text("Layout: double column", template.FontSize(8), template.TextColor(pdf.Gray(0.45)))
 			}
+			c.Spacer(document.Mm(2))
+		})
+	})
+
+	imgHeight := document.Mm(55)
+	cols := 1
+	span := 12
+	if layout == LayoutDouble {
+		cols = 2
+		span = 6
+		imgHeight = document.Mm(40)
+	}
+
+	for i := 0; i < len(steps); i += cols {
+		start := i
+		page.AutoRow(func(r *template.RowBuilder) {
+			for n := 0; n < cols; n++ {
+				idx := start + n
+				r.Col(span, func(c *template.ColBuilder) {
+					if idx >= len(steps) {
+						return
+					}
+					writeStep(c, steps[idx], media[MediaKey(subName, steps[idx].Index)], imgHeight)
+				})
+			}
+		})
+	}
+	page.AutoRow(func(r *template.RowBuilder) {
+		r.Col(12, func(c *template.ColBuilder) {
 			c.Spacer(document.Mm(4))
 		})
 	})
+}
+
+func writeStep(c *template.ColBuilder, s Step, images [][]byte, imgHeight document.Value) {
+	c.Text(fmt.Sprintf("%d. [%s] %s", s.Index, resultLabel(s.Result), s.Description), template.Bold(), template.FontSize(10))
+	c.Text(fmt.Sprintf("%s · %s · %s", s.TaskType, s.OutputType, s.CompleteAt.Format(time.RFC3339)),
+		template.FontSize(8), template.TextColor(pdf.Gray(0.4)))
+	if s.Retries > 0 {
+		c.Text(fmt.Sprintf("Retries: %d", s.Retries), template.FontSize(8), template.TextColor(pdf.Gray(0.4)))
+	}
+	if s.DataPath != "" {
+		c.Text(s.DataPath, template.FontSize(8), template.TextColor(pdf.Gray(0.4)))
+	}
+	c.Spacer(document.Mm(2))
+	for _, img := range images {
+		c.Image(img, template.FitHeight(imgHeight))
+		c.Spacer(document.Mm(2))
+	}
 }

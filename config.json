@@ -2,5 +2,6 @@
   "$schema": "schemas/config.schema.json",
   "companyLogo": "assets/company_logo.png",
   "passImage": "assets/pass.png",
-  "failImage": "assets/fail.png"
+  "failImage": "assets/fail.png",
+  "watchFile": "inbox/report.json"
 }
