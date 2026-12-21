@@ -44,7 +44,7 @@
       "title": "Machine name",
       "description": "Machine identifier of the form AUT######, where # is a digit and the numeric suffix is a positive integer.",
       "type": "string",
-      "pattern": "^AUT(?!000000)[0-9]{6}$"
+      "pattern": "^AUT(?!0000)[0-9]{4}$"
     },
     "operator": {
       "title": "Operator",
