@@ -11,6 +11,7 @@ import (
 
 	"github.com/markrobsonai/machine_report/internal/config"
 	"github.com/markrobsonai/machine_report/internal/graph"
+	"github.com/markrobsonai/machine_report/internal/perm"
 	"github.com/markrobsonai/machine_report/internal/report"
 )
 
@@ -25,10 +26,10 @@ func run() error {
 	outDir := "outputs"
 	assetDir := filepath.Join(outDir, "assets")
 	srcDir := filepath.Join(outDir, "source")
-	if err := os.MkdirAll(assetDir, 0o755); err != nil {
+	if err := os.MkdirAll(assetDir, perm.OwnerRWXGroupRXOtherRX); err != nil {
 		return err
 	}
-	if err := os.MkdirAll(srcDir, 0o755); err != nil {
+	if err := os.MkdirAll(srcDir, perm.OwnerRWXGroupRXOtherRX); err != nil {
 		return err
 	}
 
@@ -48,7 +49,7 @@ func run() error {
 		return err
 	}
 	csv := "force,limit\n1,2\n1.5,2\n2,2\n2.5,2\n3,2\n3.5,2\n4,2\n"
-	if err := os.WriteFile(filepath.Join(srcDir, "press_trace.csv"), []byte(csv), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(srcDir, "press_trace.csv"), []byte(csv), perm.OwnerRWGroupROtherR); err != nil {
 		return err
 	}
 

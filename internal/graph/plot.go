@@ -11,6 +11,8 @@ import (
 	"gonum.org/v1/plot/plotter"
 	"gonum.org/v1/plot/vg"
 	"gonum.org/v1/plot/vg/draw"
+
+	"github.com/markrobsonai/machine_report/internal/perm"
 )
 
 const (
@@ -40,7 +42,7 @@ func PlotSeries(series []Series, formats []TraceFormat, destDir, namePrefix stri
 	if namePrefix == "" {
 		namePrefix = "graph"
 	}
-	if err := os.MkdirAll(destDir, 0o755); err != nil {
+	if err := os.MkdirAll(destDir, perm.OwnerRWXGroupRXOtherRX); err != nil {
 		return nil, fmt.Errorf("create report directory %s: %w", destDir, err)
 	}
 

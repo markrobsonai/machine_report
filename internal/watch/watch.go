@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/markrobsonai/machine_report/internal/config"
+	"github.com/markrobsonai/machine_report/internal/perm"
 	"github.com/markrobsonai/machine_report/internal/report"
 )
 
@@ -41,7 +42,7 @@ func Loop(ctx context.Context, cfg *config.Config, interval time.Duration) error
 	if interval <= 0 {
 		interval = defaultInterval
 	}
-	if err := os.MkdirAll(filepath.Dir(cfg.WatchFile), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(cfg.WatchFile), perm.OwnerRWXGroupRXOtherRX); err != nil {
 		return fmt.Errorf("create watch directory: %w", err)
 	}
 

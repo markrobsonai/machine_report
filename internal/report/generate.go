@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/markrobsonai/machine_report/internal/config"
+	"github.com/markrobsonai/machine_report/internal/perm"
 )
 
 // GenerateOptions controls full report generation (media, PDF, zip).
@@ -27,7 +28,7 @@ func Generate(rep *Report, cfg *config.Config, opts GenerateOptions) (string, er
 	if cfg == nil {
 		return "", fmt.Errorf("config is nil")
 	}
-	if err := os.MkdirAll(rep.ReportDirectory, 0o755); err != nil {
+	if err := os.MkdirAll(rep.ReportDirectory, perm.OwnerRWXGroupRXOtherRX); err != nil {
 		return "", fmt.Errorf("create report directory %s: %w", rep.ReportDirectory, err)
 	}
 
@@ -51,7 +52,7 @@ func Generate(rep *Report, cfg *config.Config, opts GenerateOptions) (string, er
 		return "", err
 	}
 	pdfPath := filepath.Join(workDir, "report.pdf")
-	if err := os.WriteFile(pdfPath, pdfBytes, 0o644); err != nil {
+	if err := os.WriteFile(pdfPath, pdfBytes, perm.OwnerRWGroupROtherR); err != nil {
 		return "", err
 	}
 

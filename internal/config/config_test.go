@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/markrobsonai/machine_report/internal/perm"
 )
 
 func TestLoad(t *testing.T) {
@@ -16,7 +18,7 @@ func TestLoad(t *testing.T) {
 		"watchFile": "inbox/report.json",
 		"futureSetting": true
 	}`
-	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(body), perm.OwnerRWGroupROtherR); err != nil {
 		t.Fatal(err)
 	}
 
@@ -41,7 +43,7 @@ func TestLoad(t *testing.T) {
 func TestLoadMissingField(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "config.json")
-	if err := os.WriteFile(path, []byte(`{"companyLogo":"a.png","passImage":"b.png","failImage":"c.png"}`), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(`{"companyLogo":"a.png","passImage":"b.png","failImage":"c.png"}`), perm.OwnerRWGroupROtherR); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := Load(path); err == nil {

@@ -12,6 +12,7 @@ import (
 	"github.com/gpdf-dev/gpdf/template"
 
 	"github.com/markrobsonai/machine_report/internal/config"
+	"github.com/markrobsonai/machine_report/internal/perm"
 	"github.com/markrobsonai/machine_report/internal/version"
 )
 
@@ -29,11 +30,11 @@ func WritePDF(rep *Report, cfg *config.Config, opts RenderOptions) (string, erro
 	if err != nil {
 		return "", err
 	}
-	if err := os.MkdirAll(rep.ReportDirectory, 0o755); err != nil {
+	if err := os.MkdirAll(rep.ReportDirectory, perm.OwnerRWXGroupRXOtherRX); err != nil {
 		return "", fmt.Errorf("create report directory %s: %w", rep.ReportDirectory, err)
 	}
 	dest := filepath.Join(rep.ReportDirectory, "report.pdf")
-	if err := os.WriteFile(dest, data, 0o644); err != nil {
+	if err := os.WriteFile(dest, data, perm.OwnerRWGroupROtherR); err != nil {
 		return "", fmt.Errorf("write pdf %s: %w", dest, err)
 	}
 	return dest, nil

@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/markrobsonai/machine_report/internal/config"
+	"github.com/markrobsonai/machine_report/internal/perm"
 )
 
 func TestProcessFile(t *testing.T) {
@@ -37,7 +38,7 @@ func TestProcessFile(t *testing.T) {
 			}]
 		}
 	}`
-	if err := os.WriteFile(jsonPath, []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(jsonPath, []byte(body), perm.OwnerRWGroupROtherR); err != nil {
 		t.Fatal(err)
 	}
 	cfg := &config.Config{CompanyLogo: logo, PassImage: pass, FailImage: fail, WatchFile: jsonPath}

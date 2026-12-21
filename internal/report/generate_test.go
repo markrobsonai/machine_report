@@ -11,6 +11,7 @@ import (
 
 	"github.com/markrobsonai/machine_report/internal/config"
 	"github.com/markrobsonai/machine_report/internal/graph"
+	"github.com/markrobsonai/machine_report/internal/perm"
 )
 
 func TestGenerateZipIncludesPDFAndMedia(t *testing.T) {
@@ -20,7 +21,7 @@ func TestGenerateZipIncludesPDFAndMedia(t *testing.T) {
 	fail := writePNG(t, filepath.Join(dir, "fail.png"), color.RGBA{R: 180, G: 20, B: 20, A: 255})
 	_ = writePNG(t, filepath.Join(dir, "align.png"), color.RGBA{R: 10, G: 10, B: 10, A: 255})
 	csvPath := filepath.Join(dir, "press_trace.csv")
-	if err := os.WriteFile(csvPath, []byte("force,limit\n1,2\n2,2\n3,2\n4,2\n"), 0o644); err != nil {
+	if err := os.WriteFile(csvPath, []byte("force,limit\n1,2\n2,2\n3,2\n4,2\n"), perm.OwnerRWGroupROtherR); err != nil {
 		t.Fatal(err)
 	}
 	out := filepath.Join(dir, "reports")

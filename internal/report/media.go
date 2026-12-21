@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/markrobsonai/machine_report/internal/graph"
+	"github.com/markrobsonai/machine_report/internal/perm"
 )
 
 const (
@@ -39,7 +40,7 @@ func resolveDataPath(baseDir, dataPath string) string {
 
 // PrepareMedia builds graphs and copies images for steps that need them.
 func PrepareMedia(rep *Report, baseDir, workDir string) (Media, []Artifact, error) {
-	if err := os.MkdirAll(workDir, 0o755); err != nil {
+	if err := os.MkdirAll(workDir, perm.OwnerRWXGroupRXOtherRX); err != nil {
 		return nil, nil, err
 	}
 	media := make(Media)
@@ -79,7 +80,7 @@ func prepareStep(s Step, baseDir, workDir, subName string) ([]Artifact, [][]byte
 		csvPath := resolveDataPath(baseDir, s.DataPath)
 		prefix := stepFilePrefix(subName, s.Index, stringsTrimExtLocal(filepath.Base(s.DataPath)))
 		dest := filepath.Join(workDir, prefix)
-		if err := os.MkdirAll(dest, 0o755); err != nil {
+		if err := os.MkdirAll(dest, perm.OwnerRWXGroupRXOtherRX); err != nil {
 			return nil, nil, err
 		}
 		pngs, err := graph.PlotCSV(csvPath, dest, s.Format)
@@ -98,7 +99,7 @@ func prepareStep(s Step, baseDir, workDir, subName string) ([]Artifact, [][]byte
 		}
 		name := stepFilePrefix(subName, s.Index, filepath.Base(s.DataPath))
 		dest := filepath.Join(workDir, name)
-		if err := os.WriteFile(dest, data, 0o644); err != nil {
+		if err := os.WriteFile(dest, data, perm.OwnerRWGroupROtherR); err != nil {
 			return nil, nil, err
 		}
 		return []Artifact{{ZipName: "images/" + name, Path: dest}}, [][]byte{data}, nil

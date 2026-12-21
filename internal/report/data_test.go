@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/markrobsonai/machine_report/internal/perm"
 )
 
 func TestParseAndLoad(t *testing.T) {
@@ -39,7 +41,7 @@ func TestParseAndLoad(t *testing.T) {
 	}
 
 	path := filepath.Join(t.TempDir(), "report.json")
-	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(body), perm.OwnerRWGroupROtherR); err != nil {
 		t.Fatal(err)
 	}
 	loaded, err := Load(path)

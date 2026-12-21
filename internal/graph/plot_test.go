@@ -4,13 +4,15 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/markrobsonai/machine_report/internal/perm"
 )
 
 func TestPlotCSVOverlayAndSeparate(t *testing.T) {
 	dir := t.TempDir()
 	csvPath := filepath.Join(dir, "press_trace.csv")
 	data := "force,limit,position\n1,2,10\n2,2,20\n3,2,30\n4,2,40\n5,2,50\n6,2,60\n"
-	if err := os.WriteFile(csvPath, []byte(data), 0o644); err != nil {
+	if err := os.WriteFile(csvPath, []byte(data), perm.OwnerRWGroupROtherR); err != nil {
 		t.Fatal(err)
 	}
 
