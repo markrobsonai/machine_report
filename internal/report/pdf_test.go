@@ -21,13 +21,14 @@ func TestRenderPDF(t *testing.T) {
 	out := filepath.Join(dir, "reports")
 
 	rep := &Report{
-		Machine:         "AUT000042",
-		Operator:        "Jane Doe",
-		Recipe:          "finish-pass-v2",
-		CompletedAt:     time.Date(2026, 12, 18, 21, 9, 0, 0, time.UTC),
-		Result:          true,
-		ReportDirectory: out,
-		Tools:           []Tool{{Name: "ASX000007", CompletedCycles: 12}},
+		Machine:            "AUT0099",
+		MachineDescription: "Box Closer A",
+		Operator:           "Jane Doe",
+		Recipe:             "finish-pass-v2",
+		CompletedAt:        time.Date(2026, 12, 18, 21, 9, 0, 0, time.UTC),
+		Result:             true,
+		ReportDirectory:    out,
+		Tools:              []Tool{{Name: "ASX000007", CompletedCycles: 12}},
 		Process: Process{
 			Steps: []Step{{
 				Index:       1,

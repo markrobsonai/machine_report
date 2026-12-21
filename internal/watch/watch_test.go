@@ -21,7 +21,8 @@ func TestProcessFile(t *testing.T) {
 	out := filepath.Join(dir, "out")
 	jsonPath := filepath.Join(dir, "report.json")
 	body := `{
-		"machine": "AUT000042",
+		"machine": "AUT0099",
+		"machineDescription": "Box Closer A",
 		"operator": "Jane Doe",
 		"recipe": "finish-pass-v2",
 		"completedAt": "2026-12-18T21:09:00Z",

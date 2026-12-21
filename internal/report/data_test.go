@@ -11,7 +11,8 @@ import (
 
 func TestParseAndLoad(t *testing.T) {
 	const body = `{
-		"machine": "AUT000042",
+		"machine": "AUT0099",
+		"machineDescription": "Box Closer A",
 		"operator": "Jane Doe",
 		"recipe": "finish-pass-v2",
 		"completedAt": "2026-12-18T21:09:00Z",
@@ -33,8 +34,11 @@ func TestParseAndLoad(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if r.Machine != "AUT000042" || !r.Result || r.Operator != "Jane Doe" {
+	if r.Machine != "AUT0099" || r.MachineDescription != "Box Closer A" || !r.Result || r.Operator != "Jane Doe" {
 		t.Fatalf("unexpected report: %+v", r)
+	}
+	if r.machineLabel() != "AUT0099 - Box Closer A" {
+		t.Fatalf("machineLabel = %q", r.machineLabel())
 	}
 	if r.CompletedAt.UTC() != time.Date(2026, 12, 18, 21, 9, 0, 0, time.UTC) {
 		t.Fatalf("completedAt = %v", r.CompletedAt)
@@ -55,7 +59,8 @@ func TestParseAndLoad(t *testing.T) {
 
 func TestParseRetriesAndStepSummary(t *testing.T) {
 	body := `{
-		"machine": "AUT000042",
+		"machine": "AUT0099",
+		"machineDescription": "Box Closer A",
 		"operator": "Jane",
 		"recipe": "r",
 		"completedAt": "2026-12-18T21:09:00Z",
@@ -100,7 +105,8 @@ func TestParseRetriesAndStepSummary(t *testing.T) {
 
 func TestParseMissingProcess(t *testing.T) {
 	_, err := Parse([]byte(`{
-		"machine": "AUT000042",
+		"machine": "AUT0099",
+		"machineDescription": "Box Closer A",
 		"operator": "Jane",
 		"recipe": "r",
 		"completedAt": "2026-12-18T21:09:00Z",
@@ -110,5 +116,29 @@ func TestParseMissingProcess(t *testing.T) {
 	}`))
 	if err == nil {
 		t.Fatal("expected error")
+	}
+}
+
+func TestParseInvalidMachineName(t *testing.T) {
+	body := `{
+		"machine": "AUT000042",
+		"operator": "Jane",
+		"recipe": "r",
+		"completedAt": "2026-12-18T21:09:00Z",
+		"result": true,
+		"reportDirectory": "out",
+		"process": {
+			"steps": [{
+				"index": 1,
+				"description": "x",
+				"completeAt": "2026-12-18T21:00:00Z",
+				"result": true,
+				"taskType": "check",
+				"outputType": "result_only"
+			}]
+		}
+	}`
+	if _, err := Parse([]byte(body)); err == nil {
+		t.Fatal("expected error for six-digit machine name")
 	}
 }

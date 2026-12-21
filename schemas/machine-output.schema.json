@@ -4,10 +4,13 @@
   "title": "Machine output",
   "description": "Machine output file that a report is generated from. Identifies the machine, operator, recipe that ran, tools used, process steps, overall result, report output directory, and when the recipe completed.",
   "type": "object",
-  "required": ["machine", "operator", "recipe", "completedAt", "result", "reportDirectory", "process"],
+  "required": ["machine", "machineDescription", "operator", "recipe", "completedAt", "result", "reportDirectory", "process"],
   "properties": {
     "machine": {
       "$ref": "#/$defs/machineName"
+    },
+    "machineDescription": {
+      "$ref": "#/$defs/machineDescription"
     },
     "operator": {
       "$ref": "#/$defs/operator"
@@ -42,9 +45,15 @@
   "$defs": {
     "machineName": {
       "title": "Machine name",
-      "description": "Machine identifier of the form AUT######, where # is a digit and the numeric suffix is a positive integer.",
+      "description": "Machine identifier of the form AUT####, where # is a digit and the numeric suffix is a positive integer (for example AUT0099).",
       "type": "string",
       "pattern": "^AUT(?!0000)[0-9]{4}$"
+    },
+    "machineDescription": {
+      "title": "Machine description",
+      "description": "Operator-facing name for the machine, for example Box Closer A. Shown in the report as AUT0028 - Box Closer A.",
+      "type": "string",
+      "minLength": 1
     },
     "operator": {
       "title": "Operator",

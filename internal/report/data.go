@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/markrobsonai/machine_report/internal/graph"
@@ -11,14 +13,15 @@ import (
 
 // Report is the machine output JSON used to generate a PDF.
 type Report struct {
-	Machine         string    `json:"machine"`
-	Operator        string    `json:"operator"`
-	Recipe          string    `json:"recipe"`
-	CompletedAt     time.Time `json:"completedAt"`
-	Result          bool      `json:"result"`
-	ReportDirectory string    `json:"reportDirectory"`
-	Tools           []Tool    `json:"tools"`
-	Process         Process   `json:"process"`
+	Machine            string    `json:"machine"`
+	MachineDescription string    `json:"machineDescription"`
+	Operator           string    `json:"operator"`
+	Recipe             string    `json:"recipe"`
+	CompletedAt        time.Time `json:"completedAt"`
+	Result             bool      `json:"result"`
+	ReportDirectory    string    `json:"reportDirectory"`
+	Tools              []Tool    `json:"tools"`
+	Process            Process   `json:"process"`
 }
 
 // Tool is a tool used during the task.
@@ -87,8 +90,11 @@ func Parse(data []byte) (*Report, error) {
 }
 
 func (r Report) validate() error {
-	if r.Machine == "" {
-		return fmt.Errorf("machine is required")
+	if err := validateMachineName(r.Machine); err != nil {
+		return err
+	}
+	if strings.TrimSpace(r.MachineDescription) == "" {
+		return fmt.Errorf("machineDescription is required")
 	}
 	if r.Operator == "" {
 		return fmt.Errorf("operator is required")
@@ -114,6 +120,24 @@ func (r Report) validate() error {
 		if sub.Layout != "" && sub.Layout != LayoutSingle && sub.Layout != LayoutDouble {
 			return fmt.Errorf("subProcess %q layout must be %q or %q", sub.Name, LayoutSingle, LayoutDouble)
 		}
+	}
+	return nil
+}
+
+func (r Report) machineLabel() string {
+	return r.Machine + " - " + r.MachineDescription
+}
+
+func validateMachineName(name string) error {
+	if name == "" {
+		return fmt.Errorf("machine is required")
+	}
+	if len(name) != 7 || !strings.HasPrefix(name, "AUT") {
+		return fmt.Errorf("machine must be AUT followed by four digits, e.g. AUT0099")
+	}
+	n, err := strconv.Atoi(name[3:])
+	if err != nil || n < 1 {
+		return fmt.Errorf("machine must be AUT followed by four digits, e.g. AUT0099")
 	}
 	return nil
 }

@@ -164,7 +164,7 @@ func summaryRows(rep *Report) [][]string {
 		steps += fmt.Sprintf(", %d retries", sum.Retries)
 	}
 	rows := [][]string{
-		{"Machine", rep.Machine},
+		{"Machine", rep.machineLabel()},
 		{"Operator", rep.Operator},
 		{"Recipe", rep.Recipe},
 		{"Completed", formatUKDateTime(rep.CompletedAt)},
@@ -194,7 +194,7 @@ func drawDataTable(c *template.ColBuilder, header []string, rows [][]string) {
 		for i, row := range rows {
 			inner.Table(row, nil, contentRowOptions()...)
 			if i < len(rows)-1 {
-			inner.Spacer(document.Mm(0.8))
+				inner.Spacer(document.Mm(0.8))
 				inner.Line(
 					template.LineColor(pdf.RGBHex(0xE5E7EB)),
 					template.LineThickness(document.Pt(0.4)),

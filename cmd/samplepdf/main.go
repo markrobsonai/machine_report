@@ -74,12 +74,13 @@ func run() error {
 func sampleReport(outDir string) *report.Report {
 	completed := time.Date(2026, 12, 18, 21, 9, 0, 0, time.UTC)
 	return &report.Report{
-		Machine:         "AUT000042",
-		Operator:        "Jane Doe",
-		Recipe:          "finish-pass-v2",
-		CompletedAt:     completed,
-		Result:          true,
-		ReportDirectory: outDir,
+		Machine:            "AUT0099",
+		MachineDescription: "Box Closer A",
+		Operator:           "Jane Doe",
+		Recipe:             "finish-pass-v2",
+		CompletedAt:        completed,
+		Result:             true,
+		ReportDirectory:    outDir,
 		Tools: []report.Tool{
 			{Name: "ASX000007", CompletedCycles: 12},
 			{Name: "ASX000019", CompletedCycles: 3},

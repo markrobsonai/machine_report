@@ -27,12 +27,13 @@ func TestGenerateZipIncludesPDFAndMedia(t *testing.T) {
 	out := filepath.Join(dir, "reports")
 
 	rep := &Report{
-		Machine:         "AUT000042",
-		Operator:        "Jane Doe",
-		Recipe:          "finish-pass-v2",
-		CompletedAt:     time.Date(2026, 12, 18, 21, 9, 0, 0, time.UTC),
-		Result:          true,
-		ReportDirectory: out,
+		Machine:            "AUT0099",
+		MachineDescription: "Box Closer A",
+		Operator:           "Jane Doe",
+		Recipe:             "finish-pass-v2",
+		CompletedAt:        time.Date(2026, 12, 18, 21, 9, 0, 0, time.UTC),
+		Result:             true,
+		ReportDirectory:    out,
 		Process: Process{
 			SubProcesses: []SubProcess{{
 				Name:   "calibration",
@@ -101,7 +102,8 @@ func TestGenerateZipIncludesPDFAndMedia(t *testing.T) {
 
 func TestParseLayout(t *testing.T) {
 	body := `{
-		"machine": "AUT000042",
+		"machine": "AUT0099",
+		"machineDescription": "Box Closer A",
 		"operator": "Jane",
 		"recipe": "r",
 		"completedAt": "2026-12-18T21:09:00Z",
