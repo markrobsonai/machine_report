@@ -128,12 +128,13 @@ func RenderPDF(rep *Report, cfg *config.Config, opts RenderOptions) ([]byte, err
 			c.Spacer(document.Mm(4))
 			c.Text("Machine Report", template.Bold(), template.FontSize(16))
 			c.Spacer(document.Mm(3))
-			c.Table([]string{"Field", "Value"}, summaryRows(rep),
-				template.ColumnWidths(32, 68),
-				template.TableStripe(pdf.Gray(0.75)),
-				template.WithTableCellBorder(template.Border(template.BorderColor(pdf.Gray(0.75)))
-				),
-			)
+			drawDataTable(c, []string{"Field", "Value"}, summaryRows(rep))
+			if len(rep.Tools) > 0 {
+				c.Spacer(document.Mm(4))
+				c.Text("Tools", template.Bold(), template.FontSize(13))
+				c.Spacer(document.Mm(2))
+				drawDataTable(c, []string{"Tool", "Completed cycles"}, toolRows(rep))
+			}
 			c.Spacer(document.Mm(5))
 		})
 	})
@@ -170,14 +171,42 @@ func summaryRows(rep *Report) [][]string {
 		{"Report directory", rep.ReportDirectory},
 		{"Steps", steps},
 	}
-	if len(rep.Tools) == 0 {
-		rows = append(rows, []string{"Tools", "None"})
-		return rows
-	}
+	return rows
+}
+
+func toolRows(rep *Report) [][]string {
+	rows := make([][]string, 0, len(rep.Tools))
 	for _, t := range rep.Tools {
-		rows = append(rows, []string{"Tool " + t.Name, fmt.Sprintf("%d completed cycles", t.CompletedCycles)})
+		rows = append(rows, []string{t.Name, fmt.Sprintf("%d", t.CompletedCycles)})
 	}
 	return rows
+}
+
+func drawDataTable(c *template.ColBuilder, header []string, rows [][]string) {
+	c.Box(func(inner *template.ColBuilder) {
+		inner.Table(header, rows, dataTableOptions()...)
+	},
+		template.WithBoxBackground(pdf.RGBHex(0xFFFFFF)),
+		template.WithBoxBorder(template.Border(
+			template.BorderWidth(document.Pt(0.6)),
+			template.BorderColor(pdf.RGBHex(0xE5E7EB)),
+		)),
+		template.WithBoxPadding(document.UniformEdges(document.Mm(2))),
+	)
+}
+
+func dataTableOptions() []template.TableOption {
+	rowRule := template.Border(
+		template.BorderWidths(document.Pt(0), document.Pt(0), document.Pt(0.4), document.Pt(0)),
+		template.BorderColor(pdf.RGBHex(0xE5E7EB)),
+	)
+	return []template.TableOption{
+		template.ColumnWidths(32, 68),
+		template.TableHeaderStyle(template.TextColor(pdf.RGBHex(0x6B7280))),
+		template.WithTableBackground(pdf.RGBHex(0xFFFFFF)),
+		template.WithTableCellBorder(rowRule),
+		template.WithTableBorderCollapse(true),
+	}
 }
 
 func writeSteps(page *template.PageBuilder, title, layout, subName string, steps []Step, media Media) {
